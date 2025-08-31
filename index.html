@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLOX PROJECT V1</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0d0d25 0%, #000000 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #fff;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Canvas untuk bintang bergerak */
+        #starCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(13, 13, 37, 0.8);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 25px rgba(0, 132, 255, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 180, 255, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            color: #4db8ff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(77, 184, 255, 0.7);
+        }
+        
+        .header p {
+            color: #a8d3ff;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4db8ff;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s;
+            border: 1px solid rgba(100, 180, 255, 0.3);
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(77, 184, 255, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #4db8ff;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #ffffff;
+            color: #0066cc;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 0 15px rgba(77, 184, 255, 0.4);
+        }
+        
+        .btn:hover {
+            background: #f0f8ff;
+            box-shadow: 0 0 20px rgba(77, 184, 255, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #a8d3ff;
+            font-size: 14px;
+        }
+        
+        .register-link a {
+            color: #4db8ff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .register-link a:hover {
+            text-decoration: underline;
+            text-shadow: 0 0 8px rgba(77, 184, 255, 0.8);
+        }
+        
+        .dashboard {
+            display: none;
+        }
+        
+        .payment-info {
+            background: rgba(13, 25, 50, 0.6);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(100, 180, 255, 0.2);
+        }
+        
+        .payment-info h3 {
+            color: #4db8ff;
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 0 0 8px rgba(77, 184, 255, 0.4);
+        }
+        
+        .qris-code {
+            text-align: center;
+            margin: 15px 0;
+        }
+        
+        .qris-code img {
+            max-width: 200px;
+            border: 2px solid #4db8ff;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(77, 184, 255, 0.4);
+        }
+        
+        .contact-info {
+            background: rgba(13, 25, 50, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid rgba(100, 180, 255, 0.2);
+        }
+        
+        .contact-info h3 {
+            color: #4db8ff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 8px rgba(77, 184, 255, 0.4);
+        }
+        
+        .back-btn {
+            background: rgba(13, 25, 50, 0.8);
+            color: #a8d3ff;
+            margin-top: 20px;
+        }
+        
+        .back-btn:hover {
+            background: rgba(20, 40, 80, 0.8);
+            color: #ffffff;
+        }
+        
+        .error {
+            color: #ff4d4d;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+            text-align: center;
+        }
+        
+        .success {
+            color: #4dff4d;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+            text-align: center;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .logo i {
+            font-size: 50px;
+            color: #4db8ff;
+            text-shadow: 0 0 15px rgba(77, 184, 255, 0.7);
+        }
+        
+        /* Styles for payment page */
+        #payment-page {
+            display: none;
+            background: rgba(13, 25, 50, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 132, 255, 0.4);
+            border: 1px solid rgba(100, 180, 255, 0.3);
+            max-width: 450px;
+            width: calc(100% - 40px);
+        }
+
+        .payment-button, .copy-input {
+            margin: 10px;
+            padding: 12px 22px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #0066cc;
+            border: 2px solid #4db8ff;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 12px rgba(77, 184, 255, 0.3);
+        }
+
+        .payment-button:hover {
+            background-color: #ffffff;
+            color: #004c99;
+            transform: translateY(-4px);
+            box-shadow: 0 0 20px rgba(77, 184, 255, 0.6);
+        }
+
+        .copy-input {
+            color: #003366;
+            background: white;
+            border: 2px solid #4db8ff;
+            padding: 10px;
+            width: 220px;
+            border-radius: 8px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        #qris-section, #dana-section, #gopay-section {
+            display: none;
+            margin-top: 12px;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        #qris-section.show, #dana-section.show, #gopay-section.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .payment-img {
+            border-radius: 12px;
+            border: 2px solid #4db8ff;
+            box-shadow: 0 0 20px rgba(77, 184, 255, 0.4);
+            margin-top: 10px;
+            background: white;
+        }
+        
+        .payment-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width:420px){
+            .copy-input { width: 180px; font-size:14px; }
+            .payment-button { padding:10px 16px; font-size:15px; }
+            #payment-page { padding: 20px; border-radius:12px; }
+            .payment-options { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas untuk bintang bergerak -->
+    <canvas id="starCanvas"></canvas>
+    
+    <!-- Login Container -->
+    <div class="container" id="login-container">
+        <div class="logo">
+            <i class="fas fa-lock"></i>
+        </div>
+        <div class="header">
+            <h1>Gilbert html</h1>
+            <p>Channel: @testiFlam</p>
+        </div>
+        
+        <form id="login-form">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Masukkan username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Masukkan password" required>
+            </div>
+            
+            <button type="submit" class="btn">+] Masuk</button>
+            <div class="error" id="login-error">Username atau password salah!</div>
+        </form>
+        
+        <div class="register-link">
+            Belum punya akun? <a href="#" id="show-register">Buy Access</a>
+        </div>
+    </div>
+    
+    <!-- Register Container -->
+    <div class="container" id="register-container" style="display: none;">
+        <div class="logo">
+            <i class="fas fa-user-plus"></i>
+        </div>
+        <div class="header">
+            <h1>Registrasi Akun</h1>
+            <p>Buat akun baru untuk mengakses</p>
+        </div>
+        
+        <form id="register-form">
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Masukkan email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="new-username">Username</label>
+                <input type="text" id="new-username" placeholder="Buat username" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="new-password">Password</label>
+                <input type="password" id="new-password" placeholder="Buat password" required>
+            </div>
+            
+            <button type="submit" class="btn">Daftar</button>
+            <div class="success" id="register-success">Registrasi berhasil! Silakan login.</div>
+        </form>
+        
+        <div class="register-link">
+            Sudah punya akun? <a href="#" id="show-login">Masuk di sini</a>
+        </div>
+    </div>
+    
+    <!-- Dashboard Container -->
+    <div class="container dashboard" id="dashboard">
+        <div class="logo">
+            <i class="fas fa-unlock"></i>
+        </div>
+        <div class="header">
+            <h1>Dashboard Member</h1>
+            <p>Selamat datang, <span id="user-name"></span>!</p>
+        </div>
+        
+        <div class="payment-info">
+            <h3>Pembayaran via QRIS</h3>
+            <div class="qris-code">
+                <img src="https://files.catbox.moe/qhit02.jpg" alt="QR Code" width="200">
+            </div>
+            <p style="text-align: center; color: #a8d3ff;">Scan QR code di atas untuk melakukan pembayaran</p>
+        </div>
+        
+        <div class="payment-info">
+            <h3>Transfer via DANA</h3>
+            <p style="text-align: center;">Nomor DANA: <strong>081261959886</strong></p>
+            <p style="text-align: center;">a.n. Gilbert</p>
+        </div>
+        
+        <div class="contact-info">
+            <h3>Hubungi Kami</h3>
+            <p>Jika sudah transfer, harap kirim bukti transfer ke:</p>
+            <p style="text-align: center; margin-top: 10px;"><strong>Telegram: @gil bertsukajanda</strong></p>
+        </div>
+        
+        <button class="btn back-btn" id="logout-btn">Keluar</button>
+    </div>
+
+    <!-- Payment Page -->
+    <div class="container" id="payment-page">
+        <div class="header">
+            <h2>Pilih Metode Pembayaran</h2>
+        </div>
+        
+        <div class="payment-options">
+            <button class="payment-button" onclick="showQRIS()">QRIS</button>
+            <button class="payment-button" onclick="showDana()">Dana</button>
+            <button class="payment-button" onclick="showGopay()">Gopay</button>
+        </div>
+
+        <!-- QRIS -->
+        <div id="qris-section">
+            <h3>Scan QRIS</h3>
+            <img id="qrisImage" class="payment-img" src="https://files.catbox.moe/qhit02.jpg" alt="QRIS" width="250" />
+            <br>
+            <button class="payment-button" onclick="downloadQRIS()">Download QRIS</button>
+        </div>
+
+        <!-- Dana -->
+        <div id="dana-section">
+            <h3>Nomor Dana</h3>
+            <input id="danaNumber" class="copy-input" value="081261959886" readonly />
+            <br>
+            <button class="payment-button" onclick="copyToClipboard('danaNumber')">Salin</button>
+        </div>
+
+        <!-- GoPay -->
+        <div id="gopay-section">
+            <h3>Nomor GoPay</h3>
+            <input id="gopayNumber" class="copy-input" value="081261959886" readonly />
+            <br>
+            <button class="payment-button" onclick="copyToClipboard('gopayNumber')">Salin</button>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;">
+            <a class="payment-button" href="https://t.me/gilbertsukajanda" target="_blank">🔗 All Produk</a>
+            <button class="payment-button" onclick="goBackToDashboard()">Kembali</button>
+        </div>
+    </div>
+
+    <script>
+        // Canvas untuk bintang bergerak
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        
+        function setupCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            // Inisialisasi bintang
+            stars = [];
+            for (let i = 0; i < 150; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.5 + 0.5,
+                    speed: Math.random() * 0.5 + 0.2,
+                    opacity: Math.random() * 0.5 + 0.3
+                });
+            }
+        }
+        
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0d0d25';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                ctx.fill();
+                
+                // Gerakkan bintang
+                star.x -= star.speed;
+                
+                // Jika bintang keluar dari layar, munculkan kembali di kanan
+                if (star.x + star.radius < 0) {
+                    star.x = canvas.width + star.radius;
+                    star.y = Math.random() * canvas.height;
+                }
+            });
+            
+            requestAnimationFrame(drawStars);
+        }
+        
+        // Page switching
+        document.getElementById('show-register').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('login-container').style.display = 'none';
+            document.getElementById('register-container').style.display = 'block';
+        });
+
+        document.getElementById('show-login').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('register-container').style.display = 'none';
+            document.getElementById('login-container').style.display = 'block';
+        });
+
+        // Registration
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const username = document.getElementById('new-username').value;
+            const password = document.getElementById('new-password').value;
+            
+            // Save user info to localStorage
+            localStorage.setItem('userEmail', email);
+            localStorage.setItem('userUsername', username);
+            localStorage.setItem('userPassword', password);
+            
+            // Show success message
+            document.getElementById('register-success').style.display = 'block';
+            
+            // Clear form
+            document.getElementById('register-form').reset();
+            
+            // Redirect to login after 3 seconds
+            setTimeout(function() {
+                document.getElementById('register-container').style.display = 'none';
+                document.getElementById('login-container').style.display = 'block';
+                document.getElementById('register-success').style.display = 'none';
+            }, 3000);
+        });
+
+        // Login
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Get saved user info
+            const savedUsername = localStorage.getItem('userUsername');
+            const savedPassword = localStorage.getItem('userPassword');
+            
+            if (username === savedUsername && password === savedPassword) {
+                // Login successful
+                document.getElementById('login-container').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                document.getElementById('user-name').textContent = username;
+            } else {
+                // Login failed
+                document.getElementById('login-error').style.display = 'block';
+            }
+        });
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('login-container').style.display = 'block';
+            document.getElementById('login-form').reset();
+        });
+
+        // Payment page functions
+        function showPaymentPage() {
+            document.getElementById("dashboard").style.display = "none";
+            const pp = document.getElementById("payment-page");
+            pp.style.display = "block";
+        }
+
+        function goBackToDashboard() {
+            document.getElementById("payment-page").style.display = "none";
+            document.getElementById("dashboard").style.display = "block";
+        }
+
+        function hideAll() {
+            ['qris','dana','gopay'].forEach(id => {
+                const el = document.getElementById(id + '-section');
+                el.classList.remove('show');
+                setTimeout(() => { if (!el.classList.contains('show')) el.style.display = 'none'; }, 380);
+            });
+        }
+
+        function showQRIS() {
+            hideAll();
+            const el = document.getElementById('qris-section');
+            el.style.display = 'block';
+            requestAnimationFrame(()=> el.classList.add('show'));
+        }
+
+        function showDana() {
+            hideAll();
+            const el = document.getElementById('dana-section');
+            el.style.display = 'block';
+            requestAnimationFrame(()=> el.classList.add('show'));
+        }
+
+        function showGopay() {
+            hideAll();
+            const el = document.getElementById('gopay-section');
+            el.style.display = 'block';
+            requestAnimationFrame(()=> el.classList.add('show'));
+        }
+
+        function copyToClipboard(id) {
+            const copyText = document.getElementById(id);
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            document.execCommand("copy");
+            alert("Disalin: " + copyText.value);
+        }
+
+        function downloadQRIS() {
+            const imageUrl = "https://files.catbox.moe/qhit02.jpg";
+            const fileName = "QRIS.png";
+            const link = document.createElement("a");
+            link.href = imageUrl;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Add event listener to payment button in dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            const paymentButtons = document.querySelectorAll('.payment-info, .contact-info');
+            paymentButtons.forEach(button => {
+                button.style.cursor = 'pointer';
+                button.addEventListener('click', showPaymentPage);
+            });
+            
+            // Setup canvas untuk bintang
+            setupCanvas();
+            drawStars();
+            
+            // Handle window resize
+            window.addEventListener('resize', setupCanvas);
+        });
+    </script>
+</body>
+</html>
